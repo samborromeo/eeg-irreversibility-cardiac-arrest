@@ -114,6 +114,12 @@ Steps 5–14 read only the stage feature workbook, the clinical file and the out
 - Random seeds are fixed (42) wherever there is randomness.
 - Outputs contain patient IDs. Keep `EEG_RESULTS_DIR` out of version control; `.gitignore` excludes data and result files.
 
+## Disclaimer
+
+This repository was written with the aid of generative Artificial Intelligence. All coding decisions were made, approved, and edited by the research team. 
+
 ## License
 
 MIT, see `LICENSE`. The NICE toolbox and INSIDEOUT are the work of their respective authors; please cite them (Engemann et al. 2018; Sitt et al. 2014; Deco et al. 2022) when using this code.
+
+
