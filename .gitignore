@@ -1,0 +1,22 @@
+# Environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+
+# Patient data and all outputs: never commit
+data/
+results/
+*.xlsx
+*.xls
+*.csv
+*.fif
+*.set
+*.fdt
+*.edf
+*.mat
+*.pkl
+*.png
+*.html

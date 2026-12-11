@@ -1,0 +1,22 @@
+# Versions of the environment used for the published analysis (pip freeze).
+# Only the packages this repository imports are listed; pip installs their
+# dependencies.
+numpy==1.26.4
+pandas==1.5.3
+scipy==1.13.1
+scikit-learn==1.6.1
+statsmodels==0.14.4
+matplotlib==3.5.2
+seaborn==0.11.2
+openpyxl==3.1.5
+igraph==1.0.0
+leidenalg==0.11.0
+factor_analyzer==0.5.1
+shap==0.47.2
+joblib==1.4.2
+tqdm==4.66.4
+mne==1.2.0
+
+# NICE EEG marker toolbox (not on PyPI; installed version 0.1.dev0). Commit of
+# the local clones, to confirm:
+# pip install git+https://github.com/nice-tools/nice.git@e54fe9eda1318e3612b9a9e87a8e5d85c4b9f589
