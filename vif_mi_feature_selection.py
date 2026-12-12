@@ -1,7 +1,7 @@
 """
 vif_mi_feature_selection.py
 ===========================
-Staged VIF and/or kNN mutual-information (MI) variable clustering, with multiple imputation and validation.
+Staged VIF and/or kNN mutual-information (MI) variable clustering, with validation.
 (The "new_only" / staged form of the earlier VIFstep_MI script, with the MI neighbour count tuned by permutation.)
 
 SELECTION  --selection-mode both | vif | mi
@@ -41,6 +41,8 @@ IMPUTATION / VALIDATION
   imputation ensemble (IterativeImputer x K_VALUES x N_SEEDS) with the full staged selection on each,
   consensus feature set, reference clustering on the posterior mean, bootstrap ARI (imputation inside each
   resample), shuffle / gaussian permutation nulls through the full pipeline.
+  The imputation steps do nothing in the study: its features are complete, so the data pass through unchanged.
+  They are kept only for inputs with missing values.
 
 OUTPUTS (only those relevant to the mode)
   vifstep_validation.xlsx   summary, feature_fate, stage_summary, mi_knn_tuning, cut_threshold, clusters,
@@ -52,16 +54,14 @@ OUTPUTS (only those relevant to the mode)
 MANUSCRIPT RUN (Supplementary Table S1; Results: Jaccard 0.86, permutation P = 0.01)
     python vif_mi_feature_selection.py
   The defaults below are the settings of that run: --selection-mode both --cut-mode gap --gap-factor 1.5
-  (gap-min 0.05, permutation floor), 500 bootstrap resamples, 1,000 permutations, 6 x 50 imputations.
+  (gap-min 0.05, permutation floor), 500 bootstrap resamples, 1,000 permutations.
   Outputs used in the manuscript (vifstep_validation.xlsx):
     feature_fate / clusters        retained features and their clusters (Table S1)
     summary: reselect_jaccard_mean bootstrap Jaccard similarity of the re-selected vs the consensus set (0.86)
     summary: shuffle_p             permutation P of the pipeline silhouette against 1,000 column-shuffled
                                    datasets passed through the full selection + clustering pipeline (0.01)
-  Inputs: three spreadsheets, one per stage, each holding all features up to that stage (see SHEETS). The
-  third sheet of the manuscript run also contains `full_slopes`, a cross-day slope feature with 40 missing
-  values; it is the only incomplete column and the reason the imputation ensemble is used. It is not part of
-  the reported feature set and was excluded before patient clustering.
+  Inputs: three spreadsheets, one per stage, each holding all features up to that stage (see SHEETS):
+  26 candidate features in total, with no missing values, so no values are imputed (see IMPUTATION above).
   The internal reference clustering of this script (K_GRAPH = 10, 4 PCs, resolution 0.8) is used only for the
   validation statistics above; the reported patient clustering is done by clustering_grid_search.py.
 
@@ -103,10 +103,10 @@ warnings.filterwarnings("ignore")
 # CONFIGURATION
 # =============================================================================
 # One spreadsheet per stage, each with all features up to that stage (participant-level, one row per patient):
-#   spectral; + complexity / connectivity; + irreversibility (and full_slopes in the manuscript run, see above)
+#   spectral; + complexity / connectivity; + irreversibility (26 candidate features in total)
 SHEETS = [os.path.join(config.DATA_DIR, "freq_based_metrics_rda.xlsx"),
           os.path.join(config.DATA_DIR, "jaco+freq_rda.xlsx"),
-          os.path.join(config.DATA_DIR, "jaco+freq+irr+slopes_rda.xlsx")]
+          os.path.join(config.DATA_DIR, "jaco+freq+irr_rda.xlsx")]
 SHEET_NAMES = ["spec", "spec+info", "spec+info+temp"]
 OUTPUT_DIR = os.path.join(config.RESULTS_DIR, "feature_selection")
 META_COLS = ["IDs", "Outcome", "WLST", "Discharge_CPC"]
@@ -131,7 +131,7 @@ MI_K_DEFAULT = 3              # fallback for stages with < 2 features to tune on
 MI_NULL_PAIRS = 12000         # independent-pair MI draws behind every null (per n, k)
 PILOT_N = 20                  # pilot imputations whose mean is used to tune k
 
-# ---- imputation ensemble ----
+# ---- imputation ensemble (does nothing in the study: the features are complete) ----
 K_VALUES = [3, 4, 5, 6, 7, 8]
 N_SEEDS = 50
 IMPUTE_MAX_ITER = 10

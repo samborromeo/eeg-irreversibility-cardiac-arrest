@@ -64,7 +64,7 @@ export EEG_INPUT_DIR=/path/to/epochs         # step 2 only
 |---|---|---|
 | Preprocessed day-level EEG | step 1 | Folder per patient-day `ID<patient>_D<day>/` with EEGLAB `.set` files (variable `data`: channels × samples × epochs; 21 scalp channels in rows 1–21; 200 Hz) |
 | Epoched day-level EEG | step 2 | MNE `*-epo.fif`, one per patient-day, already low-pass filtered at 30 Hz (Methods S1) |
-| Feature-selection inputs | step 4 | Three spreadsheets in `EEG_DATA_DIR`, one per stage, each holding every candidate feature up to that stage: `freq_based_metrics_rda.xlsx`, `jaco+freq_rda.xlsx`, `jaco+freq+irr+slopes_rda.xlsx`. Columns: `IDs`, `Outcome`, `WLST`, `Discharge_CPC`, features |
+| Feature-selection inputs | step 4 | Three spreadsheets in `EEG_DATA_DIR`, one per stage, each holding every candidate feature up to that stage: `freq_based_metrics_rda.xlsx`, `jaco+freq_rda.xlsx`, `jaco+freq+irr_rda.xlsx` (26 candidate features in total, no missing values). Columns: `IDs`, `Outcome`, `WLST`, `Discharge_CPC`, features |
 | Stage feature workbook | steps 5–14 | `EEG_FEATURE_WORKBOOK`, sheets `spec`, `spec+info`, `spec+info+temp` with the 8, 16 and 19 retained features. Columns: `IDs`, features, `Favorable` (1 = CPC 1–2 at discharge), `WLST`, `Discharge_CPC` |
 | Clinical variables | step 9 | `EEG_CLINICAL_FILE`, first sheet: `IDs` + 0/1 indicator columns |
 
@@ -103,11 +103,7 @@ Steps 5–14 read only the stage feature workbook, the clinical file and the out
   - `spec+info+temp`: **k = 11, 4 PCs, resolution 0.8**.
 - **KNN graph k.** In every script, k counts the patient itself. `NearestNeighbors(n_neighbors=k)` returns each point as its own first neighbour, and that self-match is skipped. With k = 11, each patient is therefore linked to its 10 nearest other patients. Edge weights are 1 / (1 + Euclidean distance) in PCA space.
 - **Cluster labels.** Leiden labels are renumbered C0, C1, … in descending order of favourable-outcome rate. Ties are broken by higher mean z-scored raw delta power. Renumbering never changes membership (`config.ordered_cluster_labels`). Final cluster sizes are C0–C4 = 20/13/16/13/11.
-- **Feature selection run.** The third input spreadsheet also contains `full_slopes`, a cross-day slope feature, so the run behind Table S1 and the Jaccard/permutation results used 27 candidate features. `full_slopes` is:
-  - the only column with missing values (40 patients). These missing values are why the 6 × 50 imputation ensemble is used.
-  - not part of the reported 19-feature set, and it is not used for patient clustering.
-
-  The reported statistics are `reselect_jaccard_mean` (0.856) and `shuffle_p` (0.013) in `feature_selection/vifstep_validation.xlsx`. The script's internal reference clustering (k = 10) serves only these validation statistics.
+- **Feature selection run.** The run behind Table S1 and the Jaccard/permutation results used 26 candidate features (spectral, complexity/connectivity and irreversibility). All 26 are complete for every patient, so no values are imputed. The imputation code in `vif_mi_feature_selection.py` (and the imputers in the clustering scripts) is kept for inputs with missing values but does nothing on the study's data. The reported statistics are `reselect_jaccard_mean` (0.856) and `shuffle_p` (0.013) in `feature_selection/vifstep_validation.xlsx`. The script's internal reference clustering (k = 10) serves only these validation statistics.
 - **Bootstrap comparisons.** All stages use the same 500 resamples (seed 42). Figure 1 compares successive stages with the Wilcoxon signed-rank test, with BH-FDR applied per metric.
 - **Not reported.** `harrell_bootstrap_stability.py` also computes null-dataset references, and `cluster_tree_analysis.py` also fits a PC-space random forest. Neither result is reported in the manuscript.
 - **Irreversibility.** Reversing time turns the lagged pair (i at t, j at t + τ) into (j at t, i at t + τ). The time-reversed MI matrix is therefore the transpose of the forward one, and the measure is the mean squared asymmetry of lagged MI between component pairs (diagonal terms are 0).
